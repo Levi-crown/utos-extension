@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Utos</title>
+<style>
+  :root { color-scheme:light; --bg:#fff; --soft:#f4f4f3; --line:#e2e2df; --fg:#1f1f1d; --dim:#64645f; --hot:#1d4ed8 }
+  * { box-sizing:border-box }
+  body { margin:0; height:100vh; display:flex; flex-direction:column; background:var(--bg); color:var(--fg); font:14px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif; accent-color:var(--hot); caret-color:var(--hot) }
+  ::selection { background:#cfdcfb }
+  button, select, textarea { font:inherit; color:inherit }
+  button { cursor:pointer; border:1px solid var(--line); background:var(--bg); border-radius:10px; padding:7px 14px; transition:background .15s }
+  button:hover { background:var(--soft) }
+  :focus-visible { outline:2px solid var(--hot); outline-offset:2px }
+  svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; display:block }
+
+  header { display:flex; justify-content:flex-end; gap:4px; padding:4px 8px 0 } /* Chrome shows the name above the panel */
+  header button { border-color:transparent; color:var(--dim); padding:7px } header button:hover { color:var(--fg) }
+
+  main { flex:1; overflow-y:auto; padding:8px 16px 16px; scrollbar-width:thin; scrollbar-color:#cfcfca transparent }
+  #log { display:flex; flex-direction:column; gap:14px }
+  #log > * { white-space:pre-wrap; overflow-wrap:anywhere }
+  #log:not(:empty) ~ #hello { display:none }
+  #hello { min-height:100%; display:flex; flex-direction:column; justify-content:center; gap:6px }
+  #hello .mark { width:36px; height:36px } #hello h1 { font-size:20px; line-height:1.3; font-weight:600; margin:10px 0 12px; text-wrap:balance }
+  #hello button { text-align:left; padding:10px 14px }
+  .me { align-self:flex-end; max-width:88%; background:var(--soft); padding:9px 14px; border-radius:16px 16px 4px 16px }
+  .step { color:var(--dim); font-size:13px; padding-left:20px; position:relative } .step + .step { margin-top:-10px }
+  .step::before { content:""; position:absolute; left:4px; top:7px; width:6px; height:6px; border-radius:50%; background:#c4c4be }
+  .err { color:#a32a18; background:#fdeeea; border-radius:10px; padding:10px 12px }
+  .card { border:1px solid var(--line); border-radius:14px; padding:14px; box-shadow:0 4px 16px rgb(31 31 29 / .08) }
+  .card div { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px }
+  .card .main { background:var(--fg); border-color:var(--fg); color:#fff } .card .main:hover { background:#3b3b38 }
+  #state { color:var(--dim); font-size:13px; padding:12px 0 0 20px; position:relative } #state:empty { display:none }
+  #state::before { content:""; position:absolute; left:3px; top:19px; width:8px; height:8px; border-radius:50%; background:var(--hot); animation:beat 1.2s ease-in-out infinite alternate }
+  @keyframes beat { to { opacity:.25; transform:scale(.7) } }
+  @media (prefers-reduced-motion:reduce) { #state::before { animation:none } }
+
+  #form { margin:0 12px 12px; border:1px solid #d2d2cd; border-radius:18px; padding:4px 8px 8px; box-shadow:0 2px 10px rgb(31 31 29 / .06) }
+  #form:focus-within { border-color:#a5a59f }
+  .top { display:flex; align-items:center; gap:8px; padding:4px 4px 0 6px; min-height:28px }
+  #usage { anchor-name:--use; flex:none; margin-left:auto; border:0; border-radius:7px; padding:2px 7px; color:var(--dim); font-size:12px; font-variant-numeric:tabular-nums } #usage:hover { color:var(--fg) } #usage.low { color:#a32a18; font-weight:600 }
+  #usagePop { position:fixed; position-anchor:--use; inset:auto anchor(right) calc(anchor(top) + 8px) auto; margin:0; width:min(290px, calc(100vw - 32px)); padding:14px 16px; border:1px solid var(--line); border-radius:13px; background:var(--bg); color:var(--fg); box-shadow:0 8px 28px rgb(31 31 29 / .16) }
+  #usagePop h3 { font-size:13px; margin:0 0 8px } #usagePop * + h3 { margin-top:18px } #usagePop p { margin:0 } .left + .left { margin-top:12px } .left p { display:flex; justify-content:space-between; gap:12px; font-size:13px } .left b { font-weight:600; white-space:nowrap } .left small { color:var(--dim); font-size:12px }
+  .left i { display:block; height:6px; margin:5px 0 3px; border-radius:3px; background:linear-gradient(var(--bar,var(--hot)) 0 0) no-repeat 0 / var(--left) 100% #e8e8e5 } .left .low { --bar:#c2371f }
+  .list .open { flex:1; min-width:0; text-align:left; color:var(--fg); padding:4px 6px } .list .open b { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  #tab { min-width:0; color:var(--dim); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis } #tab:empty { display:none }
+  #form textarea { display:block; width:100%; border:0; outline:0; resize:none; background:none; padding:8px 6px; field-sizing:content; min-height:40px; max-height:180px }
+  .files { display:flex; flex-wrap:wrap; gap:6px } .files:empty { display:none } #files { padding:6px 4px 0 } .me .files { margin-bottom:6px }
+  .file { display:inline-flex; align-items:center; gap:6px; max-width:180px; min-height:32px; padding:3px 9px; border:1px solid var(--line); border-radius:9px; background:var(--bg); font-size:12.5px } .file > span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+  .file img { width:26px; height:26px; object-fit:cover; border-radius:5px; flex:none; margin-left:-4px } .file button { border:0; padding:0; width:24px; height:24px; margin-right:-6px; flex:none; color:var(--dim); line-height:1; font-size:16px }
+  #attach { anchor-name:--plus; border:0; padding:6px; border-radius:8px; color:var(--dim); flex:none } #form:has(#addMenu:popover-open) #attach { background:var(--soft); color:var(--fg) }
+  #addMenu { position:fixed; position-anchor:--plus; inset:auto auto calc(anchor(top) + 8px) anchor(left); margin:0; padding:5px; min-width:210px; border:1px solid var(--line); border-radius:13px; background:var(--bg); box-shadow:0 8px 28px rgb(31 31 29 / .16) }
+  #addMenu button { display:flex; align-items:center; gap:10px; width:100%; border:0; border-radius:9px; padding:9px 10px; text-align:left } #addMenu svg { flex:none; color:var(--dim) }
+  #attach:hover { color:var(--fg) }
+  .drop #form { border-color:var(--hot); background:#eef3fe }
+  ::placeholder { color:#6d6d67 }
+  .apps #form, .apps #hello > button, body:not(.apps) #appsDo, body:not(.apps) #mcpBar, .setup #mcpBar { display:none !important } #appsDo { display:flex; flex-wrap:wrap; gap:8px; margin-top:14px }
+  details { margin-top:20px } summary { cursor:pointer; font-weight:600; font-size:14px; padding:6px 0 } summary:focus-visible { outline:2px solid var(--hot); outline-offset:2px; border-radius:6px } .list details { flex:1; min-width:0; margin:0 } .list details .list { margin:0 0 4px } .list summary { padding:4px 0 }
+  #acctOther, #signPage, #swap { margin-top:8px } #who { overflow-wrap:anywhere } [data-copy] + .go { margin-top:20px } #ghForm { margin-bottom:20px }
+  .bar { display:flex; align-items:center; gap:2px }
+  .bar select { appearance:none; border:0; border-radius:8px; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='none' stroke='%2364645f' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M2 3.5l3 3 3-3'/%3E%3C/svg%3E") no-repeat right 6px center; color:var(--dim); font-size:12.5px; padding:6px 20px 6px 8px; cursor:pointer; field-sizing:content; max-width:130px; min-width:0; text-overflow:ellipsis }
+  .bar select:hover { background-color:var(--soft); color:var(--fg) } option { background:#fff; color:var(--fg) }
+  #mode { flex:none }
+  #go { margin-left:auto; flex:none; width:34px; height:34px; padding:0; display:grid; place-items:center; border:0; border-radius:50%; background:var(--hot); color:#fff } #go:hover { background:#173fb0 }
+  body:not(.busy) #go .halt, .busy #go .up { display:none } .halt { fill:currentColor; stroke:none }
+
+  .checking main, .checking #form { visibility:hidden } #codeForm { margin-top:16px }
+  .setup #log, .setup #hello, .setup #state, .setup #form, body:not(.setup) #setup, [hidden] { display:none !important }
+  #setup { padding:4px 4px 16px } #setup h1 { font-size:20px; line-height:1.3; font-weight:600; margin:0 0 6px; outline:0; text-wrap:balance } #setup h2 { font-size:13px; font-weight:600; margin:24px 0 8px } #setup p { margin:0 0 16px } .dim { color:var(--dim) }
+  [data-view=home] { padding-top:min(9vh,72px) } [data-view=home] .mark { width:44px; height:44px; display:block; margin-bottom:18px }
+  .wide { width:100%; min-height:44px } .go { background:var(--hot); border-color:var(--hot); color:#fff; font-weight:600 } .go:hover { background:#173fb0 } button:disabled { opacity:.55; cursor:default }
+  [data-view=cloud] h1 { margin-bottom:16px !important }
+  .rows { border:1px solid var(--line); border-radius:12px; overflow:hidden } .rows button { display:flex; align-items:center; width:100%; border:0; border-radius:0; text-align:left; padding:11px 14px } .rows button + button { border-top:1px solid var(--line) } .rows button:focus-visible { outline-offset:-2px }
+  .rows span { flex:1 } .rows b { display:block; font-weight:600 } .rows small { color:var(--dim); font-size:13px } .rows svg { color:var(--dim); width:16px }
+  .safe { display:flex; gap:10px; color:var(--dim); font-size:13px; margin-top:18px !important } .safe svg { flex:none; margin-top:1px }
+  .back { display:flex; align-items:center; gap:4px; border:0; color:var(--dim); padding:6px 10px 6px 4px; margin:0 0 12px -4px } .back svg { width:16px }
+  .choice { display:flex; align-items:flex-start; gap:12px; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; cursor:pointer } .choice:hover { background:var(--soft) } .choice:has(:checked) { border-color:var(--hot); box-shadow:inset 0 0 0 1px var(--hot) } .choice:has(:focus-visible) { outline:2px solid var(--hot); outline-offset:2px }
+  .choice input { margin:4px 0 0; flex:none; outline:0 } .choice b { display:block; font-weight:600 } .choice small { display:block; color:var(--dim); font-size:13px }
+  .line { display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:12px; padding:10px 14px } .line span { flex:1; min-width:0; overflow-wrap:anywhere } .line b { display:block; font-weight:600 } .line small { color:var(--dim); font-size:13px }
+  #siteList { list-style:none; margin:0; padding:0 } #siteList li { display:flex; align-items:center; gap:10px; padding:4px 0 4px 2px; border-bottom:1px solid var(--line) } #siteList span { flex:1; overflow-wrap:anywhere } #siteList button { border:0; color:var(--dim) }
+  .list { list-style:none; margin:0 0 20px; padding:0 } .list li { display:flex; align-items:center; gap:4px; padding:9px 0; border-bottom:1px solid var(--line) } .list span { flex:1; min-width:0; overflow-wrap:anywhere } .list b { display:block; font-weight:600 } .list small { display:block; color:var(--dim); font-size:13px } .list button { border:0; color:var(--dim); padding:7px 9px }
+  .tabs { display:flex; gap:4px; background:var(--soft); border-radius:12px; padding:4px; margin:12px 0 16px } .tabs button { flex:1; border:0; background:none; color:var(--dim) } .tabs [aria-selected=true] { background:var(--bg); color:var(--fg); font-weight:600; box-shadow:0 1px 3px rgb(31 31 29 / .14) }
+  .note { font-size:13px; margin-top:-6px !important } #importSkill { margin-top:8px } #toolsDone { margin-top:20px }
+  #form { position:relative } #slash { position:absolute; left:0; right:0; bottom:calc(100% + 6px); max-height:240px; overflow-y:auto; padding:5px; border:1px solid var(--line); border-radius:13px; background:var(--bg); box-shadow:0 8px 28px rgb(31 31 29 / .16) }
+  #slash button { display:block; width:100%; border:0; border-radius:9px; padding:7px 10px; text-align:left } #slash [aria-selected=true] { background:var(--soft) } #slash b { font-weight:600 } #slash small { display:block; color:var(--dim); font-size:13px }
+  .field { display:block; font-size:13px; font-weight:600; margin-bottom:12px }
+  .field textarea { resize:vertical } .field input, .field select, .field textarea { display:block; width:100%; margin-top:4px; padding:9px 10px; border:1px solid #c9c9c4; border-radius:9px; background:#fff; font:inherit; font-size:14px; font-weight:400 }
+  #mcpBar { display:flex; align-items:center; gap:10px; margin:0 12px 12px; padding:12px 14px; border:1px solid var(--line); border-radius:14px; background:var(--soft); font-size:13px } #mcpBar span { flex:1; min-width:0; overflow-wrap:anywhere } #mcpBar b { display:block; font-weight:600 }
+  .here { color:#17653a !important; font-weight:600 }
+  #cmdAny { white-space:pre-wrap }
+  code { display:block; background:var(--soft); border-radius:8px; padding:9px 10px; margin:4px 0 12px; font:12px/1.5 Consolas,monospace; overflow-wrap:anywhere; user-select:all }
+  a { color:var(--hot); text-underline-offset:3px }
+  #hello .credit, #setup .credit { color:var(--dim); font-size:12px; margin:14px 0 0 }
+</style>
+<header>
+  <button id="past"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4M12 8v4.5l3 1.8"/></svg></button>
+  <button id="kit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5M15 4v5M6 9h12v3a6 6 0 0 1-12 0zM12 18v3"/></svg></button>
+  <button id="gear"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button>
+  <button id="fresh"><svg viewBox="0 0 24 24"><path d="M12 5H7a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5M10 14l.6-2.6L18 4l2 2-7.4 7.4z"/></svg></button>
+</header>
+<main><div id="log" aria-live="polite"></div><div id="hello"><img class="mark" src="icons/128.png" alt=""><h1></h1><button></button><button></button><button></button><div id="appsDo"><p class="dim" data-t="mcpHow"></p><button type="button" id="swap2" data-t="changeAI"></button></div><p class="credit"><span data-t="developer"></span> <a href="https://github.com/Levi-crown" target="_blank" rel="noreferrer">Levi-crown</a></p></div><div id="state" role="status"></div>
+<section id="setup">
+  <div data-view="home"><img class="mark" src="icons/128.png" alt=""><h1 tabindex="-1" data-t="connect"></h1><p class="dim" data-t="connectWhy"></p>
+    <h2 data-t="yourAccount"></h2><div class="rows" id="accounts"><button type="button" data-ai="chatgpt"><span><b>ChatGPT</b><small></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" data-ai="gemini"><span><b>Gemini</b><small></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <h2 data-t="otherWays"></h2>
+    <div class="rows"><button data-go="cloud"><span><b data-t="cloud"></b><small data-t="cloudSub"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button data-go="local"><span><b data-t="local"></b><small data-t="localSub"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button data-go="apps"><span><b data-t="mcp"></b><small data-app="row"></small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+    <p class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-t="safe"></span></p></div>
+  <div data-view="cloud" hidden><button type="button" class="back" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span data-t="back"></span></button><h1 tabindex="-1" data-t="cloud"></h1><form id="cloud"><label class="field"><span data-t="provider"></span><select name="provider"></select></label><label class="field" hidden><span data-t="address"></span><input name="base" type="url" placeholder="https://"></label><label class="field"><span data-t="apiKey"></span><input name="key" type="password" autocomplete="off" spellcheck="false" required></label><p><a target="_blank" rel="noreferrer" data-t="getKey"></a></p><button class="go wide" data-t="connectGo"></button><p class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span data-t="keyNote"></span></p></form></div>
+  <div data-view="local" hidden><button type="button" class="back" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span data-t="back"></span></button><h1 tabindex="-1" data-t="local"></h1><p class="dim" data-t="localNote"></p><form id="local"><label class="field"><span data-t="program"></span><select name="provider"></select></label><label class="field"><span data-t="address"></span><input name="base" type="url" required></label><button class="go wide" data-t="connectGo"></button></form></div>
+  <div data-view="acct" hidden><button type="button" class="back" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span data-t="back"></span></button><h1 tabindex="-1" id="acctName"></h1><p class="dim" id="who" role="status"></p><button type="button" class="go wide" id="acctGo"></button><form id="codeForm" hidden><label class="field"><span id="codeLabel"></span><input name="code" required autocomplete="off" spellcheck="false"></label><button class="go wide" data-t="codeGo"></button><button type="button" class="wide" id="signPage" data-t="signPage" hidden></button></form><button type="button" class="wide" id="acctOther" data-t="anotherAccount"></button><p class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="acctSafe"></span></p></div>
+  <div data-view="apps" hidden><button type="button" class="back" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span data-t="back"></span></button><h1 tabindex="-1" data-t="mcp"></h1><p class="dim" data-t="mcpHow"></p><p class="line"><span data-app="view" role="status"></span></p><p data-t="mcpOnce"></p><h2>Claude Code</h2><code id="cmdClaude"></code><button type="button" class="wide" data-copy="cmdClaude" data-t="copy"></button><h2>Codex</h2><code id="cmdCodex"></code><button type="button" class="wide" data-copy="cmdCodex" data-t="copy"></button><h2 data-t="anyApp"></h2><p data-t="anyHow"></p><code id="cmdAny"></code><button type="button" class="wide" data-copy="cmdAny" data-t="copy2"></button><button type="button" class="go wide" id="useApps" data-t="appsUse"></button></div>
+  <div data-view="pick" hidden><button type="button" class="back" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span data-t="back"></span></button><h1 tabindex="-1" data-t="pickModel"></h1><form id="pick"><label class="field"><span data-t="model"></span><select name="model"></select></label><button class="go wide" data-t="next"></button></form></div>
+  <div data-view="mode" hidden><button type="button" class="back" data-go="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg><span data-t="back"></span></button><h1 tabindex="-1" data-t="modeTitle"></h1><p class="dim" data-t="modeWhy"></p><form id="modes"><label class="choice"><input type="radio" name="mode" value="ask"><span><b data-t="askName"></b><small data-t="askWhat"></small></span></label><label class="choice"><input type="radio" name="mode" value="auto"><span><b data-t="autoName"></b><small data-t="autoWhat"></small></span></label><button class="go wide" data-t="start"></button></form></div>
+  <div data-view="settings" hidden><h1 tabindex="-1" data-t="gear"></h1>
+    <h2 data-t="yourAI"></h2><div class="line"><span><b id="aiName"></b><small id="aiWho"></small></span><button id="off" data-t="disconnect"></button></div><button type="button" class="wide" id="swap" data-t="changeAI"></button>
+    <h2 data-t="mode"></h2><form id="modes2"><label class="choice"><input type="radio" name="mode2" value="ask"><span><b data-t="askName"></b><small data-t="askWhat"></small></span></label><label class="choice"><input type="radio" name="mode2" value="auto"><span><b data-t="autoName"></b><small data-t="autoWhat"></small></span></label></form>
+    <h2 data-t="sites"></h2><p class="dim" id="noSites" data-t="noSites"></p><ul id="siteList"></ul>
+    <p></p><button class="wide" id="done" data-t="close"></button><p class="credit"><span data-t="developer"></span> <a href="https://github.com/Levi-crown" target="_blank" rel="noreferrer">Levi-crown</a></p></div>
+  <div data-view="history" hidden><h1 tabindex="-1" data-t="past"></h1><p class="dim" data-t="pastWhy"></p><p id="noPast" data-t="noPast"></p><ul id="pastList" class="list"></ul><button type="button" class="wide" id="clearPast"></button></div>
+  <div data-view="tools" hidden><h1 tabindex="-1" data-t="kit"></h1>
+    <div class="tabs" role="tablist"><button type="button" role="tab" id="kitTab" aria-controls="kitPane" data-t="kitTab"></button><button type="button" role="tab" id="skillTab" aria-controls="skillPane" data-t="skillTab"></button></div>
+    <div id="kitPane" role="tabpanel" aria-labelledby="kitTab"><p class="dim" data-t="kitWhy"></p><p id="noKit" data-t="noKit"></p><ul id="kitList" class="list"></ul>
+      <form id="kitForm"><label class="field"><span data-t="name"></span><input name="name" required maxlength="40" placeholder="notion" autocomplete="off"></label><label class="field"><span data-t="where"></span><input name="where" required placeholder="https://…/mcp   npx -y …" autocomplete="off" spellcheck="false"></label><label class="field"><span data-t="secret"></span><input name="secret" type="password" autocomplete="off"></label><p class="dim note" data-t="secretNote"></p><button class="go wide" data-t="connectGo"></button><p class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg><span data-t="kitSafe"></span></p></form></div>
+    <div id="skillPane" role="tabpanel" aria-labelledby="skillTab" hidden><p class="dim" data-t="skillWhy"></p>
+      <form id="ghForm"><label class="field"><span data-t="ghLink"></span><input name="link" required placeholder="github.com/anthropics/skills" autocomplete="off" spellcheck="false"></label><button class="go wide" data-t="ghAdd"></button><p class="safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></svg><span data-t="ghSafe"></span></p></form>
+      <ul id="skillList" class="list"></ul>
+      <details id="ownSkill"><summary data-t="ownSkill"></summary><form id="skillForm"><label class="field"><span data-t="name"></span><input name="name" required maxlength="40" autocomplete="off"></label><label class="field"><span data-t="when"></span><input name="description" required maxlength="300" autocomplete="off"></label><label class="field"><span data-t="what"></span><textarea name="text" required rows="5" maxlength="60000"></textarea></label><button class="go wide" data-t="save"></button><button type="button" class="wide" id="importSkill" data-t="importSkill"></button><input id="skillFile" type="file" accept=".md,.txt" hidden></form></details></div>
+    <button class="wide" id="toolsDone" data-t="close"></button></div>
+  <p id="setupMsg" role="status"></p>
+</section></main>
+<div id="mcpBar"><span><b data-app="bar" role="status"></b><span data-t="mcpBar"></span></span><button type="button" id="mcpStop" data-t="stop"></button></div>
+<form id="form">
+  <div class="top"><div id="tab"></div><button type="button" id="usage" popovertarget="usagePop" hidden></button></div>
+  <div id="usagePop" popover></div>
+  <div id="files" class="files"></div>
+  <div id="slash" role="listbox" hidden></div>
+  <textarea id="ask" rows="1"></textarea>
+  <input id="pickFiles" type="file" multiple hidden>
+  <div id="addMenu" popover>
+    <button type="button" id="addPhotos"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.5"/><path d="M5 18l5-5 3 3 3-3 4 4"/></svg><span data-t="addPhotos"></span></button>
+    <button type="button" id="addFiles"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 4H7a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9zM13 4v5h5"/></svg><span data-t="addFiles"></span></button>
+    <button type="button" id="addShot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V6a1 1 0 0 1 1-1h3M16 5h3a1 1 0 0 1 1 1v3M20 15v3a1 1 0 0 1-1 1h-3M8 19H5a1 1 0 0 1-1-1v-3"/><circle cx="12" cy="12" r="2.5"/></svg><span data-t="addShot"></span></button>
+    <button type="button" id="addKit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5M15 4v5M6 9h12v3a6 6 0 0 1-12 0zM12 18v3"/></svg><span data-t="addKit"></span></button>
+  </div>
+  <div class="bar">
+    <button type="button" id="attach" popovertarget="addMenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <select id="mode"><option value="ask"><option value="auto"></select>
+    <select id="model"></select>
+    <select id="effort"></select>
+    <button id="go"><svg class="up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg><svg class="halt" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg></button>
+  </div>
+</form>
+<script type="module" src="sidepanel.js"></script>
+</html>
